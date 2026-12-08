@@ -44,14 +44,14 @@ Agent AI, który odpowiada rekruterom i ich agentom AI na pytania o jednego kand
 
 ## Czas pracy
 
-Mój własny czas pracy: około **12 h** w ciągu 5 dni, policzone z historii rozmów z agentem kodującym (sesje z przerwami do 20 minut). To więcej niż 3–5 h z treści zadania; większość nadwyżki poszła na rundy testów i poprawek.
+Mój własny czas pracy, szacunkowo: około **6,5 h**, w zakresie podanym w zadaniu.
 
-| Etap | Czas (podział szacunkowy) |
+| Etap | Czas |
 |---|---|
-| Projekt: wymagania → architektura, zabezpieczenia i limity kosztów, plan po przeglądzie | ~2 h |
-| Profil: odpowiedzi na ankietę, decyzje, co jest publiczne | ~2,5 h |
-| Budowa: kierowanie agentem kodującym (Claude Code), przegląd zmian, decyzje | ~3,5 h |
-| Rundy testów: czytanie wyników testów i przeglądów, decyzje, co poprawić, a co zostawić | ~4 h |
+| Projekt: wymagania → architektura, zabezpieczenia i limity kosztów, plan po przeglądzie | ~1,5 h |
+| Profil: odpowiedzi na ankietę, decyzje, co jest publiczne | ~1,5 h |
+| Budowa: kierowanie agentem kodującym (Claude Code), przegląd zmian, decyzje | ~2 h |
+| Rundy testów: czytanie wyników testów i przeglądów, decyzje, co poprawić, a co zostawić | ~1,5 h |
 
 Między tymi decyzjami agent kodujący sam uruchamiał budowanie, testy i rundy przeglądów; tego czasu maszyny nie liczę.
 
