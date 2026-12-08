@@ -1,0 +1,35 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "candidate-agent",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": { "directory": "./public", "binding": "ASSETS", "not_found_handling": "none" },
+  "rules": [{ "type": "Text", "globs": ["**/*.md"], "fallthrough": true }],
+  // KV: sha256(token) -> {label, expiresAt}. Replace the id after `wrangler kv namespace create TOKENS`.
+  "kv_namespaces": [{ "binding": "TOKENS", "id": "9d808cd5cfc84e64b7f2d0e6c9037832" }],
+  // D1 audit log (src/audit.ts), read only from the terminal: `node scripts/logs.ts`. For a new account, replace the id after
+  // `npx wrangler d1 create candidate-audit`, then `npx wrangler d1 migrations apply AUDIT --remote`.
+  "d1_databases": [{ "binding": "AUDIT", "database_name": "candidate-audit", "database_id": "696c4a99-0c3c-4756-8afc-dda0a3d4e7fb", "migrations_dir": "migrations" }],
+  "durable_objects": { "bindings": [{ "name": "BUDGET", "class_name": "Budget" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Budget"] }],
+  "ratelimits": [
+    { "name": "RL_TOKEN", "namespace_id": "4101", "simple": { "limit": 30, "period": 60 } },
+    { "name": "RL_IP", "namespace_id": "4102", "simple": { "limit": 60, "period": 60 } }
+  ],
+  "vars": {
+    "LLM_PROVIDER": "anthropic",
+    "LLM_MODEL": "claude-sonnet-5-5",
+    "FALLBACK_MODEL": "gpt-6-luna",
+    // Anthropic enforces the answer/match JSON schema (output_config.format); docs/DETAILS.md › Model choice has the comparison.
+    "STRUCTURED": "1",
+    "DAILY_CAP_USD": "5.00",
+    "TOKEN_DAILY_LIMIT": "500",
+    "CANDIDATE_NAME": "Patryk"
+  },
+  "workers_dev": true,
+  "preview_urls": false,
+  // Daily purge of audit-log rows older than 30 days (src/audit.ts).
+  "triggers": { "crons": ["17 3 * * *"] },
+  "observability": { "enabled": true, "head_sampling_rate": 1 }
+}

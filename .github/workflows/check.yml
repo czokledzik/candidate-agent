@@ -1,0 +1,31 @@
+# Runs on every push and pull request: types, unit tests, and the leak check.
+# The leak check needs the private strings, which are never committed: they come from the repository secret
+# LEAK_PATTERNS (one string per line). Without it this job fails on purpose (fail closed), it never skips.
+name: check
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - name: Eval report matches the current cases, profile, prompts and composer
+        run: npm run evals:verify
+      - name: Leak check (private strings from a secret, fail closed)
+        env:
+          LEAK_PATTERNS: ${{ secrets.LEAK_PATTERNS }}
+        run: |
+          if [ -z "$LEAK_PATTERNS" ]; then echo "::error::Secret LEAK_PATTERNS is not set, so the leak check can't run."; exit 1; fi
+          printf '%s\n' "$LEAK_PATTERNS" > profile/private-patterns.txt
+          npm run check:profile

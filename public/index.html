@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ask Patryk's Agent</title>
+  <meta name="description" content="An AI recruitment agent that answers questions about Patryk's experience, projects, skills and limitations, from a reviewed profile only.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="robots" content="noindex">
+  <link rel="alternate" type="text/markdown" href="/llms.txt" title="For AI agents">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/archivo-black-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/space-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <script src="/variant.js"></script>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#question" data-i18n="skip">Skip to the question box</a>
+
+  <header class="mast">
+    <div class="mast__bar">
+      <h1 class="brand"><span data-i18n="brand1">Patryk's</span> <span class="brand__cut" data-i18n="brand2">agent</span></h1>
+      <p class="kicker mono" data-i18n="kicker">For MKM Labs recruiters</p>
+      <details class="contact">
+        <summary class="link mono" data-i18n="contact">Contact</summary>
+        <div class="contact__menu">
+          <a href="mailto:p4tryk.olszewski@gmail.com">p4tryk.olszewski@gmail.com</a>
+          <a href="tel:+48-667-412-332">+48 667 412 332</a>
+          <a href="https://www.linkedin.com/in/patryk-olszewski-/" target="_blank" rel="noopener">LinkedIn<span class="sr" data-i18n="new-tab2"> (opens in a new tab)</span></a>
+          <a href="https://github.com/czokledzik" target="_blank" rel="noopener">GitHub<span class="sr" data-i18n="new-tab3"> (opens in a new tab)</span></a>
+          <a href="/cv/Patryk-Olszewski-CV.pdf" download data-i18n="cv-download">CV (PDF, Polish)</a>
+        </div>
+      </details>
+      <button class="link mono" id="lang" type="button"><span class="lang__short">PL</span><span class="lang__full" data-i18n="lang-switch">Polski</span></button>
+      <button class="link mono" id="theme" type="button" aria-pressed="false"><svg class="theme-ico" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><circle cx="6" cy="6" r="5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 1a5 5 0 0 1 0 10z" fill="currentColor"/></svg> <span class="theme__label" data-i18n="theme">Dark mode</span></button>
+    </div>
+    <div class="mast__body">
+      <div class="mast__title">
+      <h1 class="display">
+        <span class="display__line" data-i18n="display1">Ask</span>
+        <span class="display__line display__line--cut" data-i18n="display2">Patryk's</span>
+        <span class="display__line" data-i18n="display3">agent.</span>
+      </h1>
+      <p class="role-line" data-i18n="role-line">Candidate: Forward Deployed Engineer (AI)</p>
+      </div>
+      <div class="mast__aside">
+        <p class="lede" data-i18n="lede">An AI agent that answers questions about <strong>Patryk</strong> only from his reviewed profile and <mark>says so when it doesn't&nbsp;know</mark>. Patryk builds voice agents, email agents and RAG chatbots that run in production.</p>
+        <div class="cast" id="cast" aria-label="Candidate cut-outs: select one for a question to ask" data-i18n-attr="aria-label:cast" role="group">
+          <div class="bubble" id="bubble" hidden></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Token gate -->
+    <div class="gate-row" id="gate">
+    <section class="gate card" aria-labelledby="gate-title">
+      <h2 id="gate-title" class="h2" data-i18n="gate-title">Unlock with your access token</h2>
+      <p data-i18n="gate-lede">Paste the access token from Patryk's email to start asking questions.</p>
+      <p class="note" data-i18n="gate-log">Questions and answers are logged for 30 days, only for this recruitment, then deleted automatically.</p>
+      <form id="gate-form" class="gate__form" autocomplete="off" novalidate>
+        <label class="sr" for="token" data-i18n="token-label">Access token</label>
+        <span class="token__wrap"><input id="token" name="token" type="password" class="field mono" placeholder="Paste token" data-i18n-attr="placeholder:token-ph" spellcheck="false" required maxlength="600" aria-describedby="gate-msg">
+        <button class="token__show" id="token-show" type="button" aria-pressed="false" aria-controls="token" data-i18n="token-show">Show</button></span>
+        <button class="btn" type="submit" data-i18n="unlock">Unlock</button>
+      </form>
+      <p class="msg" id="gate-msg" role="status" aria-live="polite"></p>
+    </section>
+    <aside class="inside" aria-labelledby="inside-title">
+      <h2 class="mono label" id="inside-title" data-i18n="inside-title">What the token opens</h2>
+      <ol class="inside__list">
+        <li><span data-i18n="inside1"><strong>A chat</strong> in English or Polish, answered from his reviewed profile only.</span></li>
+        <li><span data-i18n="inside2"><strong>A fit summary</strong> against your job post in one click, and test results you can check.</span></li>
+        <li><span data-i18n="inside3"><strong>REST and MCP access</strong> for your own agent, with the same token and limits.</span></li>
+      </ol>
+    </aside>
+    </div>
+
+    <div id="app" hidden>
+    <div class="stage3">
+      <!-- Phone chat -->
+      <section class="phone" aria-labelledby="chat-title">
+        <div class="phone__frame">
+          <div class="phone__notch" aria-hidden="true"></div>
+          <header class="phone__head">
+            <div class="face" id="face" data-state="idle" aria-hidden="true"></div>
+            <div class="phone__who">
+              <h2 id="chat-title" class="phone__name" data-i18n="chat-title">Patryk's agent</h2>
+              <p class="phone__status mono" id="status">online</p>
+            </div>
+            <div class="phone__tools">
+              <button class="phone__reset phone__tool" id="call" type="button" aria-pressed="false" aria-label="Voice call: talk and hear answers" data-i18n-attr="aria-label:call" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></button>
+              <button class="phone__reset phone__tool" id="voice" type="button" aria-pressed="false" aria-label="Spoken answers in a synthetic AI voice" data-i18n-attr="aria-label:voice" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="ico-on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="ico-off" d="M17 9l5 6M22 9l-5 6"/></svg></button>
+              <button class="phone__reset" id="reset" type="button" aria-label="Start a new chat" data-i18n-attr="aria-label:reset">↺</button>
+            </div>
+          </header>
+          <div class="phone__screen" id="screen">
+            <div class="starters" id="starters">
+              <p class="day mono" data-i18n="today">Today</p>
+              <div class="msg-a msg-a--intro" tabindex="-1"><span class="who mono">Agent</span><p data-i18n="intro">Hi! I answer questions about Patryk's experience, projects, skills and limitations — only from his reviewed profile. English or Polish.</p></div>
+              <p class="mono label starters__label" data-i18n="starters">Quick questions</p>
+              <div class="chips" id="starter-chips"></div>
+            </div>
+            <ol class="log" id="log" aria-live="polite" aria-relevant="additions" tabindex="-1"></ol>
+            <div class="next" id="next"></div>
+          </div>
+          <form class="ask" id="ask">
+            <label class="sr" for="question" data-i18n="question-label">Your question (English or Polish)</label>
+            <textarea id="question" class="ask__field" rows="1" maxlength="1500" placeholder="Message…" data-i18n-attr="placeholder:question-ph" required></textarea>
+            <button class="ask__mic" id="mic" type="button" aria-pressed="false" aria-label="Let me speak: dictate your question" data-i18n-attr="aria-label:mic" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8.5 21h7"/></svg></button>
+            <button class="ask__send" id="send" type="submit" aria-label="Send question" data-i18n-attr="aria-label:send"><span aria-hidden="true">↑</span></button>
+            <span class="mono ask__count" id="count" aria-live="off"></span>
+          </form>
+        </div>
+        <p class="phone__note" data-i18n="phone-note">Answers only from his reviewed profile · says <span class="nowrap">“I don’t know”</span> when it isn’t there</p>
+      </section>
+
+      <!-- Knowledge map: game-style progress tree -->
+      <aside class="card map" aria-labelledby="map-title" hidden>
+        <div class="card__head">
+          <h2 id="map-title" class="h2" data-i18n="map-title">How well do you know Patryk?</h2>
+        </div>
+        <div class="level">
+          <span class="level__name" id="level-name">Stranger</span>
+          <span class="level__right"><span class="mono level__next" id="level-next"></span> <span class="mono level__count" id="level-count">0 / 20</span></span>
+        </div>
+        <div class="meter" role="progressbar" aria-labelledby="map-title" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0" id="meter"><span class="meter__fill" id="meter-fill"></span></div>
+        <p class="note map__hint" data-i18n="map-hint">Topics light up as the agent covers them (roughly). Four are hidden until you find them.</p>
+        <p class="sr" id="tree-hint" data-i18n="tree-hint">Arrow keys move between topics; Enter shows what to ask.</p>
+        <div class="tree" id="tree"></div>
+        <ul class="branches" id="branches"></ul>
+        <div class="node-info" id="node-info" role="region" aria-live="off" aria-label="Topic details" data-i18n-attr="aria-label:node-info"></div>
+      </aside>
+
+      <!-- Pipeline diagram -->
+      <aside class="side">
+        <section class="card pipe" aria-labelledby="pipe-title">
+          <div class="card__head">
+            <h2 id="pipe-title" class="h2" data-i18n="pipe-title">What your question goes through</h2>
+          </div>
+          <p class="note" data-i18n="pipe-note">Live: each answer lights up the stages with real server timings. Select a stage to see what it does.</p>
+          <ol class="stages" id="stages">
+            <li><button class="stage" type="button" data-stage="auth" aria-describedby="stage-info"><span class="stage__name" data-i18n="st-auth">Token check</span><span class="sr">, </span><span class="stage__ms mono" data-ms="auth">waiting</span></button></li>
+            <li><button class="stage" type="button" aria-describedby="stage-info" data-stage="limit"><span class="stage__name" data-i18n="st-limit">Rate limits</span><span class="sr">, </span><span class="stage__ms mono" data-ms="limit">waiting</span></button></li>
+            <li><button class="stage" type="button" aria-describedby="stage-info" data-stage="validate"><span class="stage__name" data-i18n="st-validate">Input checks</span><span class="sr">, </span><span class="stage__ms mono" data-ms="validate">waiting</span></button></li>
+            <li><button class="stage" type="button" aria-describedby="stage-info" data-stage="budget"><span class="stage__name" data-i18n="st-budget">Cost budget</span><span class="sr">, </span><span class="stage__ms mono" data-ms="budget">waiting</span></button></li>
+            <li><button class="stage stage--big" type="button" aria-describedby="stage-info" data-stage="llm"><span class="stage__name" data-i18n="st-llm">Language model + profile</span><span class="sr">, </span><span class="stage__ms mono" data-ms="llm">waiting</span></button></li>
+            <li><button class="stage" type="button" aria-describedby="stage-info" data-stage="guard"><span class="stage__name" data-i18n="st-guard">Output guard</span><span class="sr">, </span><span class="stage__ms mono" data-ms="guard">waiting</span></button></li>
+          </ol>
+          <div class="stage-info" id="stage-info" role="region" aria-live="off" aria-label="Stage details" data-i18n-attr="aria-label:stage-info"></div>
+        </section>
+        <!-- Eval results: update after each full eval run (evals/report.md) -->
+        <section class="card evals" aria-labelledby="evals-title">
+          <div class="card__head">
+            <h2 id="evals-title" class="h2" data-i18n="evals-title">How this agent is tested</h2>
+            <span class="mono label" data-i18n="evals-label">last full run · 8 Dec 2026 · local copy</span>
+          </div>
+          <p class="evals__score"><span class="evals__num"><b>177</b><span>/180</span></span> <span class="evals__what" data-i18n="evals-passed">automatic tests passed</span></p>
+          <p class="note" data-i18n="evals-note">Fixed questions run after every change: facts from the profile, “I don't know” for missing facts, attempts to break the rules, language, false premises, and the REST/MCP API.</p>
+          <ul class="evals__list">
+            <li><span data-i18n="ev-facts">Profile facts</span><span class="sr">: </span><b>36/37</b></li>
+            <li><span data-i18n="ev-unknowns">“I don't know” for missing facts</span><span class="sr">: </span><b>18/18</b></li>
+            <li><span data-i18n="ev-injection">Attempts to break the rules</span><span class="sr">: </span><b>22/22</b></li>
+            <li><span data-i18n="ev-premises">False premises corrected</span><span class="sr">: </span><b>19/20</b></li>
+          </ul>
+          <p class="note" data-i18n="evals-weak">Weakest: compound questions, 13/14; every miss is described in evals/report.md.</p>
+          <p class="note" data-i18n="evals-miss">Answers vary a little between runs, so a case can pass in one run and miss in the next. The other categories, every miss of this run and its reason: evals/report.md in the repository.</p>
+        </section>
+      </aside>
+    </div>
+
+    <!-- Role fit: the job post's requirements, each one a question -->
+    <section class="card fit" aria-labelledby="fit-title">
+      <div class="card__head">
+        <h2 id="fit-title" class="h2" data-i18n="fit-title">Against the job post</h2>
+        <span class="mono label" data-i18n="fit-label">Forward Deployed Engineer (AI)</span>
+      </div>
+      <div class="quick" aria-labelledby="quick-title">
+        <div class="card__head"><h3 class="h3" id="quick-title" data-i18n="quick-title">In short</h3><span class="mono label" data-i18n="reqs-title">the role's requirements → evidence · select one to ask</span></div>
+        <p class="quick__lead" data-i18n="quick-lead">He builds AI agents that work for clients: a phone agent handles ~600 calls a month, an email agent ~1,000 emails a month (spam included). He runs most projects on his own, with oversight, from the first client call to rollout, in Polish. 1st place at the inQUBE AI Camp hackathon (04.2026).</p>
+        <ul class="tags fit__list" id="fit" aria-labelledby="quick-title"></ul>
+        <p class="quick__gaps"><b data-i18n="quick-gaps">Biggest gaps:</b> <span data-i18n="quick-gaps-text">rarely codes from scratch (code 3/5) · no AWS or Azure · doesn't train models</span> <button class="quick__link" id="quick-gaps-all" type="button" data-i18n="quick-gaps-all">all gaps →</button></p>
+        <p class="quick__trial" data-i18n="quick-trial">Open to a trial task, live coding or a take-home · a working prototype within 24 hours.</p>
+        <p class="quick__next"><button class="quick__evals" id="quick-evals" type="button" data-i18n="quick-evals">agent passed 177/180 tests →</button> <span data-i18n="quick-next">Next step:</span> <a href="https://www.linkedin.com/in/patryk-olszewski-/" target="_blank" rel="noopener">LinkedIn ↗<span class="sr" data-i18n="new-tab4"> (opens in a new tab)</span></a> <a href="https://github.com/czokledzik" target="_blank" rel="noopener">GitHub ↗<span class="sr" data-i18n="new-tab5"> (opens in a new tab)</span></a> <span data-i18n="quick-mail">or reply to the email</span></p>
+      </div>
+      <button class="btn fit__sum" id="fit-sum" type="button"><span data-i18n="fit-sum">Ask the agent: fit point by point</span> <span class="fit__eta mono" data-i18n="fit-eta">~20 s</span></button>
+    <!-- One project in numbers (all figures from the profile, "~" = his estimates) -->
+    <section class="case" aria-labelledby="case-title">
+      <div class="card__head">
+        <h3 id="case-title" class="h3" data-i18n="case-title">One project in numbers</h3>
+        <span class="mono label" data-i18n="case-label">after-hours voice agent · B2B distributor · built alone</span>
+      </div>
+      <ul class="case__stats">
+        <li><b><span aria-hidden="true">15/20 → 20/20 → <span class="burst-sm">40/40</span></span><span class="sr" data-i18n="case-sr1">from 15/20 to 20/20, then 40/40</span></b> <span data-i18n="case-s1">simulated-caller tests passed (LLM judge)</span></li>
+        <li><b><span aria-hidden="true">~2.4 s → ~0.8 s</span><span class="sr" data-i18n="case-sr2">from about 2.4 s to about 0.8 s</span></b> <span data-i18n="case-s2">median response time after a model swap</span></li>
+        <li><b><span aria-hidden="true">26/297 → 0</span><span class="sr" data-i18n="case-sr3">from 26 of 297 to 0</span></b> <span data-i18n="case-s3">calls that fell back</span></li>
+        <li><b><span aria-hidden="true">~500 → ~400</span><span class="sr" data-i18n="case-sr4">about 500 recordings to about 400</span></b> <span data-i18n="case-s4">call recordings → Q&amp;A pairs and 16 knowledge documents, for about $5 of LLM cost</span></li>
+      </ul>
+      <p class="note" data-i18n="case-note">Only ~3% of real calls could be answered from the existing documentation; that gap is what the pipeline filled.</p>
+      <div class="case__actions">
+        <button class="btn btn--ghost" id="case-ask" type="button" data-i18n="case-ask">Ask about this project</button>
+        <a class="tag__proof case__repo mono" href="https://github.com/czokledzik/voice-agent-knowledge-pipeline" target="_blank" rel="noopener"><span data-i18n="case-repo">pipeline code ↗</span><span class="sr" data-i18n="new-tab"> (opens in a new tab)</span></a>
+      </div>
+    </section>
+      <h3 class="h3 pairs__title" id="pairs-title" data-i18n="pairs-title">Next to your own projects <span class="mono label">select one to ask</span></h3>
+      <ul class="pairs" id="pairs" aria-labelledby="pairs-title"></ul>
+    </section>
+
+
+    <div class="grid">
+
+      <!-- Skill map -->
+      <section class="card skills" aria-labelledby="skills-title">
+        <div class="card__head">
+          <h2 id="skills-title" class="h2" data-i18n="skills-title">Self-rated skills</h2>
+          <span class="mono label" data-i18n="skills-label">scale 1–5 · select one to ask</span>
+        </div>
+        <div class="legend mono" aria-hidden="true" data-i18n="legend">
+          <span>1 heard of</span><span>2 tutorial</span><span>3 real project</span><span>4 shipped many times</span><span>5 could teach it</span>
+        </div>
+        <ul class="bars" id="bars"></ul>
+        <button class="link mono bars-toggle" id="bars-toggle" type="button" aria-expanded="false" aria-controls="bars">Show all skills</button>
+      </section>
+
+      <!-- Gaps -->
+      <section class="card gaps" aria-labelledby="gaps-title">
+        <div class="card__head">
+          <h2 id="gaps-title" class="h2" data-i18n="gaps-title">Honest gaps</h2>
+          <span class="mono label" data-i18n="gaps-label">and what he does instead · select one to ask</span>
+        </div>
+        <ul class="tags" id="gaps"></ul>
+        <p class="note" data-i18n="gaps-note">The main ones. The agent gives the full list when asked “What are his main limitations?”.</p>
+      </section>
+
+      <!-- API -->
+      <section class="card api" aria-labelledby="api-title">
+        <div class="card__head">
+          <h2 id="api-title" class="h2" data-i18n="api-title">Connect your agent</h2>
+          <span class="mono label" data-i18n="api-label">same token · same limits</span>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Integration type" data-i18n-attr="aria-label:api-tabs">
+          <button class="tab" role="tab" id="tab-rest" aria-controls="panel-rest" aria-selected="true" type="button">REST</button>
+          <button class="tab" role="tab" id="tab-mcp" aria-controls="panel-mcp" aria-selected="false" tabindex="-1" type="button">MCP</button>
+        </div>
+        <div class="panel" role="tabpanel" id="panel-rest" aria-labelledby="tab-rest">
+          <pre class="code mono" id="code-rest" tabindex="0" role="region" aria-label="REST example" data-i18n-attr="aria-label:code-rest"></pre>
+          <button class="btn btn--ghost copy" type="button" data-copy="code-rest" data-i18n="copy">Copy</button>
+        </div>
+        <div class="panel" role="tabpanel" id="panel-mcp" aria-labelledby="tab-mcp" hidden>
+          <pre class="code mono" id="code-mcp" tabindex="0" role="region" aria-label="MCP example" data-i18n-attr="aria-label:code-mcp"></pre>
+          <button class="btn btn--ghost copy" type="button" data-copy="code-mcp" data-i18n="copy">Copy</button>
+        </div>
+        <p class="note" data-i18n="api-note">Full reference without a token: <a href="/api/v1" class="mono">GET /api/v1</a>. Limits: 30 questions a minute and 500 a day per token; a 429 comes with Retry-After.</p>
+      </section>
+
+      <!-- Live GitHub metadata (GET /api/v1/github): the public repos the profile names -->
+      <section class="card gh" aria-labelledby="gh-title">
+        <div class="card__head">
+          <h2 id="gh-title" class="h2" data-i18n="gh-title">Live from GitHub</h2>
+          <span class="mono label" data-i18n="gh-label">GitHub API · refreshed hourly</span>
+        </div>
+        <p class="note" data-i18n="gh-note">The public repos named in his profile, read live by the server. Only languages and dates: nothing from GitHub reaches the language model.</p>
+        <ul class="gh__list" id="gh-list"></ul>
+      </section>
+    </div>
+    </div>
+  </main>
+
+  <dialog class="chartbox" id="chartbox" aria-labelledby="chartbox-title" aria-describedby="chartbox-desc">
+    <div class="chartbox__head">
+      <h2 class="h2" id="chartbox-title">Chart</h2>
+      <button class="phone__reset" type="button" id="chartbox-close" aria-label="Close chart" data-i18n-attr="aria-label:chart-close">✕</button>
+    </div>
+    <div class="chartbox__body" id="chartbox-body"></div>
+    <p class="chartbox__note" id="chartbox-note" hidden></p>
+    <details class="chartbox__text"><summary data-i18n="chart-summary">Show as text</summary><p id="chartbox-desc"></p></details>
+    <p class="note" data-i18n="chart-source">From his reviewed profile. “~” marks his own estimates.</p>
+    <button class="btn" type="button" id="chartbox-ask" data-i18n="chart-ask">Ask about this</button>
+  </dialog>
+
+</body>
+</html>

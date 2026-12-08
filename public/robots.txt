@@ -1,0 +1,6 @@
+# Candidate recruitment agent: a private page for invited recruiters.
+# Search engines: please don't index it. AI agents acting for a recruiter: start at /llms.txt.
+User-agent: *
+Allow: /llms.txt
+Allow: /api/v1
+Disallow: /

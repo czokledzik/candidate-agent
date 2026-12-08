@@ -1,0 +1,8 @@
+node_modules/
+.wrangler/
+.dev.vars
+.claude/
+# Owner-only files: the private strings for the leak check, and private notes
+profile/private-patterns.txt
+docs/private/
+evals/.last-run.json

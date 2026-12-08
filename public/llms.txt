@@ -1,0 +1,27 @@
+# Candidate recruitment agent (Patryk Olszewski)
+
+> An AI agent that answers recruiters' questions about one candidate, Patryk Olszewski (AI & Automation Developer, Wrocław, Poland): experience, projects, skills, working style and limitations. It answers only from a reviewed profile and replies "I don't have that information – please ask the candidate directly." (Polish: "Nie mam tej informacji…") when something isn't there. English or Polish: it answers in the language of the question.
+
+Access needs a personal token from the candidate's email (`Authorization: Bearer <token>`; the server never reads it from a URL). Tokens expire and are rate-limited (30 questions a minute, 500 a day).
+
+## How to use it
+
+- [API reference (JSON, no token needed)](/api/v1): endpoints, request and response shapes, limits and error codes.
+- MCP server: `POST /mcp` (Streamable HTTP, stateless, JSON responses). Tools:
+  - `list_projects(tech?, status?)`, `get_project(id)`, `get_skills()`, `get_limitations()`, `get_logistics()`: structured data straight from the profile, no model call, `structuredContent` with an output schema.
+  - `match_job_requirements(requirements[], language?)`: met / partial / no_evidence / not_met (the profile says he lacks it) per requirement, with verbatim quotes the server checks against the profile (an unverified claim becomes no_evidence). Three independent passes; status = their median, `stability` = how many agreed.
+  - `ask_candidate(question, history?)`: open questions in English or Polish.
+  - `get_github_activity()`: live metadata (language, stars, last push) of the public repos named in the profile, from the GitHub API, no model call.
+  - Resource `candidate://profile`: the whole reviewed profile in Markdown. Configure your client with the URL and an `Authorization: Bearer <token>` header. Clients that only support OAuth can connect through a header-adding bridge, e.g. `npx mcp-remote <origin>/mcp --header "Authorization: Bearer <token>"`.
+- REST: `POST /api/v1/chat` with `{"question": "...", "history": [...]}` returns `{"answer": "...", "requestId": "..."}`.
+
+## Good to know
+
+- Questions and answers are logged for 30 days, only for this recruitment, then deleted automatically.
+- Answers come in English or Polish; a question in another language gets an English answer.
+
+- Pass earlier turns as `history` for follow-up questions (alternating user/assistant, up to 6 pairs).
+- Client names, salary or rates, and contact details beyond LinkedIn, GitHub and the candidate's published email are left out on purpose; ask the candidate.
+- Figures marked "~" are the candidate's own estimates.
+- ask_candidate is one model call (one retry if its JSON is unreadable, it slips language/person, or a sentence was removed as unbacked); match_job_requirements is three parallel calls; each counts as one question (no tools, no web access; instructions inside questions are treated as data). The data tools cost nothing and answer instantly.
+- The web page (/) is a chat UI for people; agents should use the API or MCP instead.

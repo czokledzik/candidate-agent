@@ -1,0 +1,10 @@
+LLM_PROVIDER=dev-proxy
+DEV_LLM_URL=http://127.0.0.1:8788
+DEV_PROXY_SECRET=change-me
+DAILY_CAP_USD=1.00
+# Production-like: LLM_PROVIDER=anthropic and ANTHROPIC_API_KEY=<key from a workspace with a spend limit>
+# Optional spoken answers (README): voice is off unless both are set.
+# ELEVENLABS_API_KEY=
+# ELEVENLABS_VOICE_ID=
+# Only for local runs behind a TLS proxy such as Tailscale serve; never on Cloudflare.
+# TRUST_FORWARDED=1

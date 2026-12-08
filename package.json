@@ -1,0 +1,38 @@
+{
+  "name": "mkm-candidate-agent",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --port 8787",
+    "dev:proxy": "node scripts/dev-llm-proxy.ts",
+    "deploy": "npm run check:profile && wrangler deploy",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "check:profile": "node scripts/check-profile.ts",
+    "evals": "node evals/run.ts",
+    "token": "node scripts/new-token.ts",
+    "check": "npm run typecheck && npm run test && npm run check:profile",
+    "evals:builtin": "node evals/builtin.ts",
+    "evals:verify": "node evals/fingerprint.ts",
+    "logs": "node scripts/logs-html.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0",
+    "hono": "^4.13.23"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261201.1",
+    "@fontsource/archivo-black": "^5.3.0",
+    "@fontsource/fragment-mono": "^5.3.0",
+    "@fontsource/space-grotesk": "^5.3.0",
+    "@types/node": "^26.6.11",
+    "playwright-core": "^1.64.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.170.0"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "workerd@1.20261203.1": true
+  }
+}
